@@ -259,8 +259,8 @@
   dialog[open] { animation: pop .4s var(--ease); }
   @keyframes pop { from { opacity: 0; transform: scale(.92) translateY(20px); } }
   dialog::backdrop { background: rgba(5, 8, 6, .85); backdrop-filter: blur(6px); }
-  .player { aspect-ratio: 9 / 16; width: 100%; display: grid; place-items: center; text-align: center; padding: 1.5rem; }
-  .player iframe { width: 100%; height: 100%; border: 0; }
+  .player { aspect-ratio: 9 / 16; width: 100%; display: grid; place-items: center; text-align: center; }
+  .player video { width: 100%; height: 100%; display: block; }
   .close { position: absolute; top: .6rem; right: .6rem; background: rgba(255, 255, 255, .18); color: #fff; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 1.5rem; cursor: pointer; z-index: 2; }
 
   /* Serviços */
@@ -447,6 +447,7 @@
       <div class="chips reveal">
         <!-- Para adicionar ferramentas, copie uma linha <span> e troque o texto -->
         <span>After Effects</span>
+        <span>Premiere Pro</span>
       </div>
       </div>
     </div>
@@ -459,6 +460,7 @@
       <div class="actions reveal" style="--d:200ms">
         <a class="btn primary magnet" data-wa href="#contato" target="_blank" rel="noopener">Chamar no WhatsApp</a>
         <a class="btn magnet" data-ig href="#contato" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn magnet" href="https://behance.net/alissonsilvaeditor" target="_blank" rel="noopener">Behance</a>
         <a class="btn magnet" data-mail href="#contato">E-mail</a>
       </div>
     </div>
@@ -487,11 +489,13 @@
   const EMAIL = "alisson.silvarodrigues93@gmail.com";
   const FOTO = "";                         // nome da sua foto enviada ao GitHub, ex: "foto.jpg"
 
-  // Cada projeto: titulo, tipo, video (link do Vimeo no formato player) e capa (opcional).
+  // Cada projeto: titulo, tipo, video (arquivo na pasta videos) e capa (imagem na pasta videos).
   // Para adicionar outro projeto, copie uma linha { ... }, e cole depois da última (com vírgula).
   const PROJETOS = [
-    { titulo: "", tipo: "", video: "https://player.vimeo.com/video/1244454047", capa: "" },
-    { titulo: "", tipo: "",   video: "https://player.vimeo.com/video/1244455774", capa: "" }
+    { titulo: "Sofia — Terno sem gravata", tipo: "Reel para Instagram · cortes, legendas animadas e motions", video: "videos/sofia-terno.mp4", capa: "videos/sofia-terno.jpg" },
+    { titulo: "Renata da Panker × iFood", tipo: "Reel em parceria com o iFood · cortes, legendas animadas e motions", video: "videos/renata-ifood.mp4", capa: "videos/renata-ifood.jpg" },
+    { titulo: "Jeferson — Tábua de frios", tipo: "Reel para Instagram · cortes e motions", video: "videos/jeferson.mp4", capa: "videos/jeferson.jpg" },
+    { titulo: "Iluminação com 3 luzes", tipo: "Tutorial · edição, legendas e motions", video: "videos/iluminacao.mp4", capa: "videos/iluminacao.jpg" }
   ];
   /* ========================================================== */
 
@@ -549,22 +553,14 @@
         '<span class="thumb"><span class="num mono">' + pad(i + 1) + '</span><span class="play"></span></span>' +
         '<span class="meta"><strong>' + p.titulo + '</strong><em>' + p.tipo + '</em></span></button>';
     }).join('');
-    html += '<div class="soon reveal" style="--d:' + (PROJETOS.length * 120) + 'ms"><div><strong>Novos projetos</strong>em breve</div></div>';
     grid.innerHTML = html;
     document.getElementById('contagem').textContent = '(' + pad(PROJETOS.length) + ')';
 
-    // Capas (usa a sua; se não tiver, busca a do Vimeo)
+    // Capas dos projetos
     grid.querySelectorAll('.card').forEach(function (card) {
       var p = PROJETOS[card.dataset.i];
       var th = card.querySelector('.thumb');
       if (p.capa) { th.style.backgroundImage = 'url("' + p.capa + '")'; }
-      else if (p.video.indexOf('/video/') > -1) {
-        var id = p.video.split('/video/')[1].split(/[?/]/)[0];
-        fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent('https://vimeo.com/' + id) + '&width=720')
-          .then(function (r) { return r.json(); })
-          .then(function (d) { if (d.thumbnail_url) th.style.backgroundImage = 'url("' + d.thumbnail_url + '")'; })
-          .catch(function () {});
-      }
     });
 
     // Aparecer ao rolar
@@ -582,12 +578,17 @@
         var p = PROJETOS[card.dataset.i];
         player.innerHTML = '';
         if (p.video) {
-          var f = document.createElement('iframe');
-          f.src = p.video + (p.video.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&title=0&byline=0&portrait=0';
-          f.title = p.titulo;
-          f.allow = 'autoplay; fullscreen; picture-in-picture';
-          f.allowFullscreen = true;
-          player.appendChild(f);
+          var v = document.createElement('video');
+          v.src = p.video;
+          v.poster = p.capa || '';
+          v.controls = true;
+          v.autoplay = true;
+          v.playsInline = true;
+          v.style.width = '100%';
+          v.style.height = '100%';
+          v.style.objectFit = 'contain';
+          v.style.background = '#000';
+          player.appendChild(v);
         } else { player.textContent = 'Este projeto ainda não tem vídeo.'; }
         modal.showModal();
       });
