@@ -487,7 +487,8 @@
   const WHATSAPP = "5511941675532";        // 55 + DDD + número, sem espaços
   const INSTAGRAM = "alissonsilva_editor";         // sem o @
   const EMAIL = "alisson.silvarodrigues93@gmail.com";
-  const FOTO = "foto.jpg";                         // nome da sua foto enviada ao GitHub, ex: "foto.jpg"
+  const FOTO = "foto.jpg";                         // foto pequena do topo
+  const FOTO_SOBRE = "foto-sobre.jpg";             // foto grande da seção Sobre
 
   // Cada projeto: titulo, tipo, video (arquivo na pasta videos) e capa (imagem na pasta videos).
   // Para adicionar outro projeto, copie uma linha { ... }, e cole depois da última (com vírgula).
@@ -518,11 +519,12 @@
     document.querySelectorAll('[data-foto]').forEach(function (box) {
       var span = box.querySelector('.ini');
       span.textContent = ini;
-      if (FOTO) {
+      var src = box.closest('.photo') ? FOTO_SOBRE : FOTO;
+      if (src) {
         var img = new Image();
         img.alt = 'Foto de ' + NOME;
         img.onload = function () { span.remove(); box.appendChild(img); };
-        img.src = FOTO;
+        img.src = src;
       }
     });
 
